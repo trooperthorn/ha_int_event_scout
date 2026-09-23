@@ -1,0 +1,57 @@
+{
+  "code": "Ok",
+  "distances": [
+    [
+      0,
+      23602.2,
+      31048.3
+    ]
+  ],
+  "destinations": [
+    {
+      "hint": "XSq2h4ep542IAAAAlgAAAAAAAAAAAAAAOv1jQl2NeEIAAAAAAAAAAIgAAACWAAAAAAAAAAAAAABmgAAArv86-ggf9AG4_jr6_CH0AQAA7w8AAAAA",
+      "location": [
+        -96.796754,
+        32.775944
+      ],
+      "name": "",
+      "distance": 86.95094004
+    },
+    {
+      "hint": "3lmqgBCgOIsPAAAAOAAAAAAAAAAAAAAAkVoqQbhEG0IAAAAAAAAAAA8AAAA4AAAAAAAAAAAAAABmgAAA42c9-tc09gFMaD362DT2AQAAPwsAAAAA",
+      "location": [
+        -96.639005,
+        32.912599
+      ],
+      "name": "South 7th Street",
+      "distance": 9.821507356
+    },
+    {
+      "hint": "Otq-geLyfIYGAAAABgAAAA8AAAAAAAAA-r0gQVwbB0GuPLRBAAAAAAYAAAAGAAAADwAAAAAAAABmgAAA-H08-i3X9wHsfTz6mNf3AQQATwUAAAAA",
+      "location": [
+        -96.698888,
+        33.019693
+      ],
+      "name": "East 15th Street",
+      "distance": 11.91966606
+    }
+  ],
+  "durations": [
+    [
+      0,
+      1653,
+      1508.8
+    ]
+  ],
+  "sources": [
+    {
+      "hint": "XSq2h4ep542IAAAAlgAAAAAAAAAAAAAAOv1jQl2NeEIAAAAAAAAAAIgAAACWAAAAAAAAAAAAAABmgAAArv86-ggf9AG4_jr6_CH0AQAA7w8AAAAA",
+      "location": [
+        -96.796754,
+        32.775944
+      ],
+      "name": "",
+      "distance": 86.95094004
+    }
+  ]
+}
