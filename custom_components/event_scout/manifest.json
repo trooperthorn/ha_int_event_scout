@@ -1,11 +1,19 @@
 {
   "domain": "event_scout",
   "name": "Event Scout",
+  "categories": [
+    "productivity_information.calendars_todos",
+    "local_services"
+  ],
   "codeowners": [
     "@trooperthorn"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/trooperthorn/ha_int_event_scout",
+  "connectivity": [
+    "cloud",
+    "network"
+  ],
+  "documentation":"https://github.com/trooperthorn/ha_int_event_scout",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/trooperthorn/ha_int_event_scout/issues",

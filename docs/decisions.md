@@ -65,6 +65,32 @@ still logs its own warning and raises its repair issue, as before. Rejected:
 raising `UpdateFailedUnreachable` when only some failures were unreachable,
 which would hide a broken feed's error behind an info line.
 
+## 2026-12-07: Marketplace metadata, and why the brands check stays off
+
+The manifest lists the optional `categories` and `connectivity` keys that the
+Marketplace browses and filters on (developer blog 2026-10-20, "Integrations
+have categories now", and 2026-12-03, "Filter the Marketplace on
+connectivity"). `categories` is `productivity_information.calendars_todos`,
+because the integration turns calendar feeds and event listings into event
+and deadline calendars, as core's `remote_calendar` does, and
+`local_services`, because what it scouts is local, city-level information:
+festivals, markets, and city open-data listings. `connectivity` is `cloud` and
+`network`: Ticketmaster, Eventbrite, Meetup, the Census geocoder, and Socrata
+portals are internet services, while ICS feeds, JSON-LD pages, the IMAP
+server, and the OSRM server are hosts the user enters, which can be on the
+local network. Core's `remote_calendar`, `caldav`, and `imap` list the same
+two values.
+
+The README's GitHub-only install text sits between the
+`ha-marketplace:exclude` markers and gives the Marketplace path, because
+Home Assistant blocks the HACS custom integration from 2026.11
+(`marketplace/reference/repository-structure.md`). The HACS action still
+skips `brands`: the repository has no `brand/icon.png`, which is artwork only
+the owner can supply, and the Marketplace's install checks have no brand check
+(`marketplace/reference/validation.md`). Drop the ignore once the icon is
+added. The `license` ignore that applied off the default branch is gone,
+because the docs do not list `license` among the checks you can skip.
+
 ## Why the dead or paywalled sources are excluded
 
 Per `docs/research.md` section 1 and 2:
