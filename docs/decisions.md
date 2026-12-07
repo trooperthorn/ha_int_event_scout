@@ -47,6 +47,24 @@ already keeps, so those ranges stay. Rejected: keeping the community harness,
 which cannot test current core, and installing both packages, which the
 harness README forbids because they supply the same fixtures.
 
+## 2026-12-07: An update that reaches no source logs at info, not error
+
+Core 2026.12 adds `UpdateFailedUnreachable`, a subclass of `UpdateFailed`
+that the coordinator logs once at info level instead of at error level
+(developer blog 2026-11-13, "Log unreachable devices at info level with
+UpdateFailedUnreachable"). The coordinator raises it only when every source
+failed and every failure was a timeout or a connection error (a failed DNS
+lookup, a refused, unreachable or dropped connection), so a network outage no
+longer logs an error on every refresh. TLS failures, certificate verification
+included, keep `UpdateFailed`: the host answered and failed verification.
+aiohttp's TLS errors are connection errors and `ssl.SSLError` is an `OSError`,
+so the check walks each failure's `__cause__` chain and rules TLS out first.
+HTTP error statuses, unparsable bodies, misconfigured sources, and any mix of
+unreachable and other failures keep `UpdateFailed` as well. Each failed source
+still logs its own warning and raises its repair issue, as before. Rejected:
+raising `UpdateFailedUnreachable` when only some failures were unreachable,
+which would hide a broken feed's error behind an info line.
+
 ## Why the dead or paywalled sources are excluded
 
 Per `docs/research.md` section 1 and 2:
