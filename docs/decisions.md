@@ -26,6 +26,27 @@ not a core dependency and stays in the manifest. `requirements_test.txt` keeps
 all three as ranges, with cryptography widened to `<51` so it installs next to
 core 2026.10.
 
+## 2026-12-07: Minimum Home Assistant is 2026.12.0, tests run on pytest-homeassistant
+
+The community `pytest-homeassistant-custom-component` harness stopped at
+0.13.375, which pins core 2026.10.4, so it cannot test a later core. Core now
+publishes its own harness, `pytest-homeassistant`, from
+`packages/pytest-homeassistant` with the same version number as core, and each
+release on PyPI pins `homeassistant` to that version. The suite runs on
+`pytest-homeassistant` 2026.12.0, so `requirements_test.txt` no longer pins
+`homeassistant` separately, and `hacs.json` follows the tested core under the
+2026-10-08 rule above. The harness and core 2026.12 both need Python 3.14.2 or
+later, and the CI version step fails unless the installed core and harness
+equal the pin on that Python. The `hass` fixture enables custom integrations by
+default, so the autouse wrapper that only requested `enable_custom_integrations`
+is gone, and `pytest.ini` carries the settings the harness README asks for,
+including `-p no:respx`, which lets core install its httpx alias before respx
+is imported. Core 2026.12.0 pins `cryptography==50.0.2` and `PyJWT==2.15.1`
+(`package_constraints.txt`), both inside the ranges `requirements_test.txt`
+already keeps, so those ranges stay. Rejected: keeping the community harness,
+which cannot test current core, and installing both packages, which the
+harness README forbids because they supply the same fixtures.
+
 ## Why the dead or paywalled sources are excluded
 
 Per `docs/research.md` section 1 and 2:

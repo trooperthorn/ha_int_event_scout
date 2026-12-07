@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.event_scout.const import DOMAIN
 from custom_components.event_scout.coordinator import EventScoutCoordinator

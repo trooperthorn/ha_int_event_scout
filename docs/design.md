@@ -322,8 +322,9 @@ Calendar repo does.
 
 ## 13. Testing
 
-pytest-homeassistant-custom-component 0.13.365 with `homeassistant==2026.9.2`
-pinned; run in WSL Ubuntu (the harness imports `fcntl`). Fixtures under
+`pytest-homeassistant` 2026.12.0, the harness core publishes with each
+release, which pins `homeassistant==2026.12.0` itself; run in WSL Ubuntu
+(the harness imports core's runner, which imports `fcntl`). Fixtures under
 `tests/fixtures/` hold one recorded response per source kind, a JSON-LD page
 with and without vendor offers, and a vendors page for the probe. Tests
 cover: config and subentry flows, each source parser, dedup merges and uid
