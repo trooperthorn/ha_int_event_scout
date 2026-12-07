@@ -95,6 +95,14 @@ async def test_coordinator_raises_unreachable_when_no_source_can_be_reached(hass
         await coordinator._async_update_data()
 
 
+async def test_coordinator_treats_a_tls_error_after_the_handshake_as_unreachable(hass) -> None:  # noqa: ANN001
+    coordinator, entry = await _coordinator(hass, "loc-tls-dropped")
+    entry.subentries = {"sub1": _FakeSubentry("source", {"source_kind": "ics", "url": ICS_A}, "Feed")}
+
+    with patch(SESSION_PATCH, return_value=_ScriptedSession({ICS_A: _dropped_tls_connection()})), pytest.raises(UpdateFailedUnreachable):
+        await coordinator._async_update_data()
+
+
 @pytest.mark.parametrize(
     "make_outcomes",
     [
@@ -226,6 +234,14 @@ def _certificate_error() -> aiohttp.ClientConnectorCertificateError:
     return aiohttp.ClientConnectorCertificateError(
         _CONN_KEY, ssl.SSLCertVerificationError(1, "certificate verify failed: unable to get local issuer certificate")
     )
+
+
+def _dropped_tls_connection() -> aiohttp.ClientOSError:
+    """A TLS error after the handshake: aiohttp's connection_lost raises ClientOSError from the ssl.SSLError."""
+    tls_error = ssl.SSLError(1, "[SSL: DECRYPTION_FAILED_OR_BAD_RECORD_MAC] decryption failed or bad record mac")
+    error = aiohttp.ClientOSError(*tls_error.args)
+    error.__cause__ = tls_error
+    return error
 
 
 class _RaisingRequest:

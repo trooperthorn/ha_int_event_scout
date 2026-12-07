@@ -59,15 +59,15 @@ from .county import CountyResolver
 from .dedup import alias_key, deduplicate, series_key
 from .geo import OSRMClient, OSRMError, estimate_drive, haversine_miles
 from .models import DeadlineAlert, ScoutData, ScoutEvent, SourceStatus
-from .sources import SourceContext, get_source
+from .sources import SourceContext, SourceValidationError, get_source
 from .store import EventScoutStore
 from .vendor import heuristic_vendor_info, series_offsets_from_explicit, vendor_from_series_offset
 
 if TYPE_CHECKING:
     from . import EventScoutConfigEntry
 
-# A TLS failure means the host answered and failed verification, so it is never
-# treated as unreachable, even though aiohttp's TLS errors are connection errors.
+# A failed TLS handshake means the host answered and failed verification, so it is
+# never treated as unreachable, even though aiohttp's TLS errors are connection errors.
 _TLS_ERRORS = (ssl.SSLError, aiohttp.ClientSSLError, aiohttp.ServerFingerprintMismatch)
 _UNREACHABLE_ERRORS = (TimeoutError, aiohttp.ClientConnectionError, OSError)
 
@@ -75,18 +75,17 @@ _UNREACHABLE_ERRORS = (TimeoutError, aiohttp.ClientConnectionError, OSError)
 def _is_unreachable(err: BaseException) -> bool:
     """Return True when a source failed because its host could not be reached.
 
-    Sources wrap aiohttp errors in SourceValidationError, so this walks the
-    __cause__ chain. HTTP error statuses, unparsable bodies, and TLS failures
-    are not unreachable: the host answered.
+    The HTTP sources wrap the aiohttp error in SourceValidationError, so a
+    wrapper is judged by its direct cause, and only that one: a TLS error after
+    the handshake reaches the source as a ClientOSError raised from the
+    ssl.SSLError, which is a dropped connection. HTTP error statuses, unparsable
+    bodies, and failed TLS handshakes are not unreachable: the host answered.
     """
-    chain: list[BaseException] = []
-    link: BaseException | None = err
-    while link is not None and not any(link is seen for seen in chain):
-        chain.append(link)
-        link = link.__cause__
-    if any(isinstance(exc, _TLS_ERRORS) for exc in chain):
+    if isinstance(err, SourceValidationError) and err.__cause__ is not None:
+        err = err.__cause__
+    if isinstance(err, _TLS_ERRORS):
         return False
-    return any(isinstance(exc, _UNREACHABLE_ERRORS) for exc in chain)
+    return isinstance(err, _UNREACHABLE_ERRORS)
 
 
 class EventScoutCoordinator(DataUpdateCoordinator[ScoutData]):

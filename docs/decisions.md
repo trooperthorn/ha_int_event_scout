@@ -55,15 +55,18 @@ that the coordinator logs once at info level instead of at error level
 UpdateFailedUnreachable"). The coordinator raises it only when every source
 failed and every failure was a timeout or a connection error (a failed DNS
 lookup, a refused, unreachable or dropped connection), so a network outage no
-longer logs an error on every refresh. TLS failures, certificate verification
-included, keep `UpdateFailed`: the host answered and failed verification.
-aiohttp's TLS errors are connection errors and `ssl.SSLError` is an `OSError`,
-so the check walks each failure's `__cause__` chain and rules TLS out first.
-HTTP error statuses, unparsable bodies, misconfigured sources, and any mix of
-unreachable and other failures keep `UpdateFailed` as well. Each failed source
-still logs its own warning and raises its repair issue, as before. Rejected:
-raising `UpdateFailedUnreachable` when only some failures were unreachable,
-which would hide a broken feed's error behind an info line.
+longer logs an error on every refresh. A failed TLS handshake, certificate
+verification included, keeps `UpdateFailed`: the host answered and failed
+verification. aiohttp's TLS errors are connection errors and `ssl.SSLError` is
+an `OSError`, so the check rules TLS out first, and judges a source's
+`SourceValidationError` by its direct cause, the aiohttp error it wrapped. It
+looks no deeper: a TLS error after the handshake arrives as a `ClientOSError`
+raised from the `ssl.SSLError`, which is a dropped connection and counts as
+unreachable. HTTP error statuses, unparsable bodies, misconfigured sources,
+and any mix of unreachable and other failures keep `UpdateFailed` as well.
+Each failed source still logs its own warning and raises its repair issue, as
+before. Rejected: raising `UpdateFailedUnreachable` when only some failures
+were unreachable, which would hide a broken feed's error behind an info line.
 
 ## 2026-12-07: Marketplace metadata, and why the brands check stays off
 
