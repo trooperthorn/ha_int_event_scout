@@ -26,6 +26,74 @@ not a core dependency and stays in the manifest. `requirements_test.txt` keeps
 all three as ranges, with cryptography widened to `<51` so it installs next to
 core 2026.10.
 
+## 2026-12-07: Minimum Home Assistant is 2026.12.0, tests run on pytest-homeassistant
+
+The community `pytest-homeassistant-custom-component` harness stopped at
+0.13.375, which pins core 2026.10.4, so it cannot test a later core. Core now
+publishes its own harness, `pytest-homeassistant`, from
+`packages/pytest-homeassistant` with the same version number as core, and each
+release on PyPI pins `homeassistant` to that version. The suite runs on
+`pytest-homeassistant` 2026.12.0, so `requirements_test.txt` no longer pins
+`homeassistant` separately, and `hacs.json` follows the tested core under the
+2026-10-08 rule above. The harness and core 2026.12 both need Python 3.14.2 or
+later, and the CI version step fails unless the installed core and harness
+equal the pin on that Python. The `hass` fixture enables custom integrations by
+default, so the autouse wrapper that only requested `enable_custom_integrations`
+is gone, and `pytest.ini` carries the settings the harness README asks for,
+including `-p no:respx`, which lets core install its httpx alias before respx
+is imported. Core 2026.12.0 pins `cryptography==50.0.2` and `PyJWT==2.15.1`
+(`package_constraints.txt`), both inside the ranges `requirements_test.txt`
+already keeps, so those ranges stay. Rejected: keeping the community harness,
+which cannot test current core, and installing both packages, which the
+harness README forbids because they supply the same fixtures.
+
+## 2026-12-07: An update that reaches no source logs at info, not error
+
+Core 2026.12 adds `UpdateFailedUnreachable`, a subclass of `UpdateFailed`
+that the coordinator logs once at info level instead of at error level
+(developer blog 2026-11-13, "Log unreachable devices at info level with
+UpdateFailedUnreachable"). The coordinator raises it only when every source
+failed and every failure was a timeout or a connection error (a failed DNS
+lookup, a refused, unreachable or dropped connection), so a network outage no
+longer logs an error on every refresh. A failed TLS handshake, certificate
+verification included, keeps `UpdateFailed`: the host answered and failed
+verification. aiohttp's TLS errors are connection errors and `ssl.SSLError` is
+an `OSError`, so the check rules TLS out first, and judges a source's
+`SourceValidationError` by its direct cause, the aiohttp error it wrapped. It
+looks no deeper: a TLS error after the handshake arrives as a `ClientOSError`
+raised from the `ssl.SSLError`, which is a dropped connection and counts as
+unreachable. HTTP error statuses, unparsable bodies, misconfigured sources,
+and any mix of unreachable and other failures keep `UpdateFailed` as well.
+Each failed source still logs its own warning and raises its repair issue, as
+before. Rejected: raising `UpdateFailedUnreachable` when only some failures
+were unreachable, which would hide a broken feed's error behind an info line.
+
+## 2026-12-07: Marketplace metadata, and why the brands check stays off
+
+The manifest lists the optional `categories` and `connectivity` keys that the
+Marketplace browses and filters on (developer blog 2026-10-20, "Integrations
+have categories now", and 2026-12-03, "Filter the Marketplace on
+connectivity"). `categories` is `productivity_information.calendars_todos`,
+because the integration turns calendar feeds and event listings into event
+and deadline calendars, as core's `remote_calendar` does, and
+`local_services`, because what it scouts is local, city-level information:
+festivals, markets, and city open-data listings. `connectivity` is `cloud` and
+`network`: Ticketmaster, Eventbrite, Meetup, the Census geocoder, and Socrata
+portals are internet services, while ICS feeds, JSON-LD pages, the IMAP
+server, and the OSRM server are hosts the user enters, which can be on the
+local network. Core's `remote_calendar`, `caldav`, and `imap` list the same
+two values.
+
+The README's GitHub-only install text sits between the
+`ha-marketplace:exclude` markers and gives the Marketplace path, because
+Home Assistant blocks the HACS custom integration from 2026.11
+(`marketplace/reference/repository-structure.md`). The HACS action still
+skips `brands`: the repository has no `brand/icon.png`, which is artwork only
+the owner can supply, and the Marketplace's install checks have no brand check
+(`marketplace/reference/validation.md`). Drop the ignore once the icon is
+added. The `license` ignore that applied off the default branch is gone,
+because the docs do not list `license` among the checks you can skip.
+
 ## Why the dead or paywalled sources are excluded
 
 Per `docs/research.md` section 1 and 2:

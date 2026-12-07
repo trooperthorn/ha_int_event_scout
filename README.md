@@ -207,16 +207,23 @@ short version:
 
 ## Installation
 
-### HACS (custom repository)
+Event Scout needs Home Assistant 2026.12.0 or later.
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=trooperthorn&repository=ha_int_event_scout&category=integration)
+<!-- ha-marketplace:exclude-start -->
+### Marketplace
 
-1. In Home Assistant, open HACS, the three-dot menu (top right), **Custom
-   repositories**.
-2. Paste `https://github.com/trooperthorn/ha_int_event_scout`, choose type
-   **Integration**, and select **Add**.
-3. Find **Event Scout** in the HACS list and select **Download**.
-4. Restart Home Assistant.
+Install Event Scout from the Marketplace, which is built into Home Assistant
+since 2026.11 and replaces HACS:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=trooperthorn&repository=ha_int_event_scout&category=integration)
+
+The badge opens this repository in the Marketplace of your own Home
+Assistant. If the Marketplace does not know the repository yet, it offers to
+add it as a custom repository first, which needs a GitHub connection. Then
+install **Event Scout**. A first install loads right away, without a restart;
+after an update, the Marketplace raises a repair with a button that restarts
+Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ### Add the integration
 
