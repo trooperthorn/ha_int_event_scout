@@ -28,9 +28,10 @@ Assistant instance and no real API credentials.
 
 ## Not verified live in this build
 
-This integration was built and tested against
-pytest-homeassistant-custom-component's simulated `hass` fixture in WSL, not
-a running Home Assistant instance, and not against real external services.
+This integration was built and tested against the simulated `hass` fixture
+of Home Assistant's test harness (`pytest-homeassistant` since core 2026.12)
+in WSL, not a running Home Assistant instance, and not against real external
+services.
 Specifically not exercised against the real network:
 
 - Real Ticketmaster Discovery API responses (tests use a recorded fixture

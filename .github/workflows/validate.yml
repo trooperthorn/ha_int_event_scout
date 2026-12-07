@@ -22,10 +22,10 @@ jobs:
       - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main on 2026-08-30
         with:
           category: integration
-          # This repository stays a custom (non-default-store) HACS repository for now, so
-          # brand assets are not required (see quality_scale.yaml). license is skipped off main
-          # because hacs/action reads license metadata from the default branch only.
-          ignore: brands${{ github.ref != 'refs/heads/main' && ' license' || '' }}
+          # There is no brand icon (custom_components/event_scout/brand/icon.png) yet, so the
+          # brands check stays off until one is added; see docs/decisions.md. Every other
+          # check runs, on every branch.
+          ignore: brands
 
   hassfest:
     name: hassfest (manifest sanity)

@@ -149,8 +149,12 @@ event count).
 1. For each source subentry, run `fetch` with a per-source timeout of 30 s.
    A source failure is recorded in `source_status`, raises a repair issue
    (`issue_registry.async_create_issue`, id `source_failed_<subentry_id>`,
-   cleared on the next success), and does not raise `UpdateFailed` unless
-   every source failed.
+   cleared on the next success), and does not fail the update unless every
+   source failed. When every source failed because its host could not be
+   reached (a timeout or a connection error, not a failed TLS handshake), the
+   update raises `UpdateFailedUnreachable`, which Home Assistant logs once at
+   info level; any other failure mix raises `UpdateFailed`, logged at error
+   level.
 2. Filter to `[today, today + horizon_days]` and, when coordinates are
    present, to `radius_miles` using the haversine distance.
 3. Deduplicate (section 6) and assign stable uids from the store.
@@ -322,8 +326,9 @@ Calendar repo does.
 
 ## 13. Testing
 
-pytest-homeassistant-custom-component 0.13.365 with `homeassistant==2026.9.2`
-pinned; run in WSL Ubuntu (the harness imports `fcntl`). Fixtures under
+`pytest-homeassistant` 2026.12.0, the harness core publishes with each
+release, which pins `homeassistant==2026.12.0` itself; run in WSL Ubuntu
+(the harness imports core's runner, which imports `fcntl`). Fixtures under
 `tests/fixtures/` hold one recorded response per source kind, a JSON-LD page
 with and without vendor offers, and a vendors page for the probe. Tests
 cover: config and subentry flows, each source parser, dedup merges and uid

@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import ssl
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed, UpdateFailedUnreachable
 from homeassistant.util import dt as dt_util
 
 from .area import AreaFilter
@@ -57,12 +59,33 @@ from .county import CountyResolver
 from .dedup import alias_key, deduplicate, series_key
 from .geo import OSRMClient, OSRMError, estimate_drive, haversine_miles
 from .models import DeadlineAlert, ScoutData, ScoutEvent, SourceStatus
-from .sources import SourceContext, get_source
+from .sources import SourceContext, SourceValidationError, get_source
 from .store import EventScoutStore
 from .vendor import heuristic_vendor_info, series_offsets_from_explicit, vendor_from_series_offset
 
 if TYPE_CHECKING:
     from . import EventScoutConfigEntry
+
+# A failed TLS handshake means the host answered and failed verification, so it is
+# never treated as unreachable, even though aiohttp's TLS errors are connection errors.
+_TLS_ERRORS = (ssl.SSLError, aiohttp.ClientSSLError, aiohttp.ServerFingerprintMismatch)
+_UNREACHABLE_ERRORS = (TimeoutError, aiohttp.ClientConnectionError, OSError)
+
+
+def _is_unreachable(err: BaseException) -> bool:
+    """Return True when a source failed because its host could not be reached.
+
+    The HTTP sources wrap the aiohttp error in SourceValidationError, so a
+    wrapper is judged by its direct cause, and only that one: a TLS error after
+    the handshake reaches the source as a ClientOSError raised from the
+    ssl.SSLError, which is a dropped connection. HTTP error statuses, unparsable
+    bodies, and failed TLS handshakes are not unreachable: the host answered.
+    """
+    if isinstance(err, SourceValidationError) and err.__cause__ is not None:
+        err = err.__cause__
+    if isinstance(err, _TLS_ERRORS):
+        return False
+    return isinstance(err, _UNREACHABLE_ERRORS)
 
 
 class EventScoutCoordinator(DataUpdateCoordinator[ScoutData]):
@@ -97,6 +120,7 @@ class EventScoutCoordinator(DataUpdateCoordinator[ScoutData]):
 
         raw_events: list[ScoutEvent] = []
         statuses: dict[str, SourceStatus] = {}
+        failures: list[Exception] = []
         any_success = False
 
         for subentry_id, subentry in entry.subentries.items():
@@ -120,6 +144,7 @@ class EventScoutCoordinator(DataUpdateCoordinator[ScoutData]):
                 async with asyncio.timeout(SOURCE_FETCH_TIMEOUT):
                     fetched = await source.async_fetch(session, ctx)
             except Exception as err:  # noqa: BLE001 - any source failure degrades to a per-source status, not a crash
+                failures.append(err)
                 status.ok = False
                 status.error = str(err)
                 LOGGER.warning("Source %s (%s) failed: %s", name, kind, err)
@@ -145,6 +170,8 @@ class EventScoutCoordinator(DataUpdateCoordinator[ScoutData]):
             statuses[subentry_id] = status
 
         if entry.subentries and not any_success:
+            if failures and all(_is_unreachable(err) for err in failures):
+                raise UpdateFailedUnreachable("No configured source could be reached")
             raise UpdateFailed("Every configured source failed")
 
         today = dt_util.now().date()

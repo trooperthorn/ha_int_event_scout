@@ -20,4 +20,4 @@ updates:
       home-assistant:
         patterns:
           - "homeassistant"
-          - "pytest-homeassistant-custom-component"
+          - "pytest-homeassistant"

@@ -6,15 +6,7 @@ from pathlib import Path
 
 import pytest
 
-pytest_plugins = "pytest_homeassistant_custom_component"
-
 FIXTURES = Path(__file__).parent / "fixtures"
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):  # noqa: ANN001
-    """Enable custom integration loading for every test."""
-    yield
 
 
 @pytest.fixture(autouse=True)
