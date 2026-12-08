@@ -1,10 +1,13 @@
-"""Vendor email source: read-only IMAP ingestion of deadline digest emails.
+"""Vendor email source: IMAP ingestion of vendor deadline digest emails.
 
-Connects over TLS only, logs in, selects the configured folder read-only
-(IMAP EXAMINE, never SELECT), searches by date and sender, and runs every
-configured parser against each candidate message. See
-docs/design-optional-sources.md section 2 and docs/decisions.md for why
-IMAP, why read-only, and why the parsers tolerate mismatch.
+Connects over TLS only, logs in, selects the configured folder (IMAP SELECT,
+because aioimaplib allows SEARCH and FETCH only after a SELECT), searches by
+date, fetches each candidate with BODY.PEEK[] so that reading it never marks
+it as read, filters by sender, and runs every configured parser against the
+message. The only write is STORE +FLAGS (\\Seen) on a matched message, and
+only when mark_seen is on. See docs/design-optional-sources.md section 2 and
+docs/decisions.md for why IMAP, why SELECT with peek fetches instead of
+EXAMINE, and why the parsers tolerate mismatch.
 """
 
 from __future__ import annotations
@@ -75,10 +78,10 @@ class VendorEmailSource(Source):
     client_factory: ImapClientFactory = staticmethod(_default_client_factory)
 
     async def async_validate(self, session: aiohttp.ClientSession, ctx: SourceContext) -> None:
-        """Log in and select the configured folder read-only, without fetching any events."""
+        """Log in and select the configured folder, without fetching any messages or changing any flag."""
         client = await self._async_connect()
         try:
-            await self._async_examine_folder(client)
+            await self._async_select_folder(client)
         finally:
             await self._async_logout(client)
 
@@ -86,7 +89,7 @@ class VendorEmailSource(Source):
         """Fetch and parse deadline digest emails newer than lookback_days from configured senders."""
         client = await self._async_connect()
         try:
-            await self._async_examine_folder(client)
+            await self._async_select_folder(client)
             return await self._async_fetch_events(client, ctx)
         finally:
             await self._async_logout(client)
@@ -101,10 +104,16 @@ class VendorEmailSource(Source):
             raise SourceValidationError("IMAP login failed")
         return client
 
-    async def _async_examine_folder(self, client: Any) -> None:
+    async def _async_select_folder(self, client: Any) -> None:
+        # aioimaplib moves the connection to the SELECTED state only on
+        # select(). examine() is answered OK but leaves it in AUTH, where
+        # SEARCH, FETCH and STORE raise Abort, so EXAMINE cannot be used here.
+        # SELECT opens the folder read-write, which is why every message is
+        # fetched with BODY.PEEK[] below: nothing is marked as read unless
+        # mark_seen asks for it.
         folder = self.data.get("folder", "INBOX")
-        examine_response = await client.examine(folder)
-        if examine_response.result != "OK":
+        select_response = await client.select(folder)
+        if select_response.result != "OK":
             raise SourceValidationError(f"IMAP folder {folder} could not be selected")
 
     async def _async_logout(self, client: Any) -> None:
@@ -141,7 +150,9 @@ class VendorEmailSource(Source):
         *,
         mark_seen: bool,
     ) -> list[ScoutEvent]:
-        fetch_response = await client.fetch(message_id, "(RFC822)")
+        # BODY.PEEK[] returns the whole message, as RFC822 or BODY[] would, but
+        # unlike them it does not set \Seen in a folder opened with SELECT.
+        fetch_response = await client.fetch(message_id, "BODY.PEEK[]")
         if fetch_response.result != "OK":
             return []
 
@@ -176,7 +187,17 @@ class VendorEmailSource(Source):
             LOGGER.debug("No vendor_email parser matched message %s from %s", message_id_header, from_domain)
 
         if events and mark_seen:
-            await client.store(message_id, "+FLAGS", "(\\Seen)")
+            store_response = await client.store(message_id, "+FLAGS", "(\\Seen)")
+            if store_response.result != "OK":
+                # The events were read correctly, so they are kept; the warning
+                # tells the user why the mail is not being marked as read (for
+                # example a shared folder without the right to set \Seen).
+                LOGGER.warning(
+                    "IMAP server refused to mark message %s as seen (%s %s); its events were still imported",
+                    message_id_header,
+                    store_response.result,
+                    _response_text(store_response.lines),
+                )
 
         return events
 
@@ -192,15 +213,22 @@ def _parse_search_ids(lines: list[Any]) -> list[str]:
     return [msg_id for msg_id in str(first).split() if msg_id]
 
 
-def _find_message_bytes(lines: list[Any]) -> bytes | None:
-    """Return the RFC822 payload line: the longest bytes entry in a FETCH response.
+def _response_text(lines: list[Any]) -> str:
+    """Join an IMAP response's text lines for a log message."""
+    return " ".join(line.decode(errors="replace") if isinstance(line, bytes | bytearray) else str(line) for line in lines).strip()
 
-    aioimaplib represents a FETCH response as a list of lines that includes
-    the literal marker line (for example b'1 FETCH (RFC822 {646}') and a
-    closing b')', alongside the actual message bytes; the message itself is
-    always the longest entry.
+
+def _find_message_bytes(lines: list[Any]) -> bytes | None:
+    """Return the message literal: the longest bytes-like entry in a FETCH response.
+
+    aioimaplib represents a FETCH response as a list of lines: the literal
+    marker line (for example b'1 FETCH (BODY[] {646}'), the message itself,
+    a closing b')' and the tagged status text. The message is always the
+    longest entry. aioimaplib hands the literal back as a bytearray, which is
+    not an instance of bytes, so both types are accepted; checking for bytes
+    alone skipped the message and parsed the marker line instead.
     """
-    byte_lines = [line for line in lines if isinstance(line, bytes)]
+    byte_lines = [line for line in lines if isinstance(line, bytes | bytearray)]
     if not byte_lines:
         return None
-    return max(byte_lines, key=len)
+    return bytes(max(byte_lines, key=len))

@@ -94,6 +94,44 @@ the owner can supply, and the Marketplace's install checks have no brand check
 added. The `license` ignore that applied off the default branch is gone,
 because the docs do not list `license` among the checks you can skip.
 
+## 2026-12-07: vendor_email selects the folder and fetches with BODY.PEEK[], not EXAMINE
+
+The `vendor_email` source opened its folder with IMAP `EXAMINE` so that the
+connection could not modify the mailbox. aioimaplib answers `examine()` with
+OK but leaves the connection in the AUTH state; only `select()` moves it to
+SELECTED, and aioimaplib accepts SEARCH, FETCH and STORE in no other state
+(its `Commands` table, version 2.0.3, which core also pins). Every refresh
+therefore failed with "command SEARCH illegal in state AUTH", and the tests
+did not notice because their fake client accepted any command in any state.
+Two more defects sat behind the first: aioimaplib returns the FETCH literal
+as a `bytearray`, which the payload finder skipped because it kept only
+`bytes`, and the `RFC822` fetch would have set `\Seen` on every message it
+read once the folder was opened read-write. Core's own `imap` integration
+does the same: it calls `select()` and fetches with `BODY.PEEK[]`.
+
+The source now selects the folder and fetches each message with
+`BODY.PEEK[]`, which returns the same bytes as `RFC822` without setting
+`\Seen` (RFC 3501 section 6.4.5). The mailbox is read-only in effect, no
+longer by protocol: with `mark_seen` off the source sends no command that
+changes a message, and with it on the only write is `STORE +FLAGS (\Seen)`
+on a message a parser matched. The STORE response is now checked; a refusal
+is logged as a warning that names the message, and the parsed events are
+kept because they were read correctly. One side effect of SELECT remains
+that a peek fetch cannot avoid: on an IMAP4rev1 server, messages this session is
+the first to see lose `\Recent` for later sessions (RFC 3501 section
+2.3.2); IMAP4rev2 (RFC 9051) drops that flag. The fake client in
+`tests/test_vendor_email.py` now enforces aioimaplib's state machine,
+returns the literal as a `bytearray`, and tracks flags, and
+`tests/test_vendor_email_mock_server.py` drives the real aioimaplib client
+against aioimaplib's own `MockImapServer`, so a fake that drifts from the
+library cannot hide this class of failure again. This supersedes "select
+the folder read-only" in `docs/design-optional-sources.md` section 2.
+Rejected: keeping
+`EXAMINE` and sending commands beneath aioimaplib's state check, which
+would depend on the library's internal protocol object; and the standard
+library's `imaplib`, whose `select(readonly=True)` does send `EXAMINE` but
+blocks, so every command would need an executor thread.
+
 ## Why the dead or paywalled sources are excluded
 
 Per `docs/research.md` section 1 and 2:
@@ -275,12 +313,15 @@ digests to members who ask for them, so reading that mail the member
 already receives, in a mailbox the member already controls, is the one
 terms-clean path to that data. `sources/vendor_email.py` connects with
 `aioimaplib` over TLS only (no STARTTLS or plaintext option, since the
-credentials on the wire are the member's real mailbox login) and selects
-the configured folder with IMAP `EXAMINE`, never `SELECT`, so the
-connection cannot modify the mailbox even by accident; the only write path
-the source has at all is an explicit `STORE +FLAGS (\Seen)` call, gated
-behind `mark_seen`, which defaults off. Nothing is ever deleted, moved, or
-copied. The README recommends a dedicated app password specifically so a
+credentials on the wire are the member's real mailbox login), selects the
+configured folder with IMAP `SELECT`, and fetches each message with
+`BODY.PEEK[]` so that reading it never marks it as read. The mailbox is
+read-only in effect: the only write path the source has at all is an
+explicit `STORE +FLAGS (\Seen)` call, gated behind `mark_seen`, which
+defaults off. Nothing is ever deleted, moved, or copied. The source first
+used `EXAMINE` so that the protocol itself would forbid writes, but
+aioimaplib allows no search after `EXAMINE`; see the 2026-12-07 entry
+above. The README recommends a dedicated app password specifically so a
 compromise of Event Scout's stored credential can be revoked without
 touching the member's real account password.
 
