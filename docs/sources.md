@@ -117,11 +117,16 @@ application data.
 | `senders` | no, default `zapplication.org`, `festivalnet.com` | Matched as a domain suffix of the message's From address. |
 | `lookback_days` | no, default `14` | Only messages newer than this are read. |
 | `parsers` | no, default all three | `zapp`, `festivalnet`, `generic`. |
-| `mark_seen` | no, default off | The integration never deletes, moves, or copies mail; this is the only write it can ever make, and only when explicitly turned on. |
+| `mark_seen` | no, default off | The integration never deletes, moves, or copies mail; this is the only write it can ever make, and only when explicitly turned on. If the server refuses it, the events are kept and a warning names the message. |
 
-Connects read-only (IMAP `EXAMINE`, never `SELECT`), searches by date,
-filters by sender, and runs each configured parser against the message
-text until one matches. Both the `zapp` and `festivalnet` parser fixtures
-are constructed from the vendors' own help-page descriptions of their
-digest layout, not real mail (`docs/unverified.md`); every parser tolerates
-a mismatched email by returning nothing rather than raising.
+Selects the folder with IMAP `SELECT`, searches by date, fetches each
+candidate with `BODY.PEEK[]` (which, unlike `RFC822` or `BODY[]`, does not
+set the seen flag), filters by sender, and runs each configured parser
+against the message text until one matches. The mailbox is therefore
+read-only in effect unless `mark_seen` is on. `EXAMINE` is not used because
+aioimaplib does not allow a search after it (`docs/decisions.md`).
+
+Both the `zapp` and `festivalnet` parser fixtures are constructed from the
+vendors' own help-page descriptions of their digest layout, not real mail
+(`docs/unverified.md`); every parser tolerates a mismatched email by
+returning nothing rather than raising.

@@ -34,7 +34,7 @@ actionable phone notifications.
 | `eventbrite` | A personal OAuth token and one or more organizer IDs | Curated organizers only. Eventbrite's public event search shut down in 2019, so this source cannot discover new organizers; it can only poll organizers you already know. |
 | `manual` | A recurring month/day or nth-weekday rule | City birthdays and known recurring festivals that have no feed at all. |
 | `meetup` | A Meetup Pro subscription and a JWT OAuth client | Uses the hub's location and radius. No vendor application data. |
-| `vendor_email` | IMAP access to a mailbox that receives ZAPP and/or FestivalNet digests | Read-only; never deletes, moves, or copies mail. |
+| `vendor_email` | IMAP access to a mailbox that receives ZAPP and/or FestivalNet digests | Changes no mail unless `mark_seen` is on; never deletes, moves, or copies mail. |
 
 ### Socrata example: Austin ACCD Event Listings
 
@@ -106,15 +106,20 @@ real sign-in:
   an app password from your Microsoft account's Security settings. Use
   `outlook.office365.com`, port `993`.
 
-The mailbox is opened **read-only**: the source selects the folder with
-IMAP `EXAMINE`, never `SELECT`, so nothing in the mailbox can be modified.
-The only write it can ever make is marking a matched message as read, and
-only if you explicitly turn on `mark_seen`; by default the source never
-writes to the mailbox at all. No ZAPP or FestivalNet email was available
-at build time, so the `zapp` and `festivalnet` parsers were written from
-each vendor's own help-page description of their digest layout, not a real
-captured email (`docs/unverified.md`); every parser is written to skip a
-message it cannot parse rather than fail the whole refresh.
+The mailbox is **read-only in effect**: the source opens the folder with
+IMAP `SELECT` and reads each message with `BODY.PEEK[]`, which, unlike a
+plain fetch, does not mark the message as read, so by default no flag on
+the server changes and nothing is ever deleted, moved, or copied. The only
+write it can ever make is marking a matched message as read, and only if
+you explicitly turn on `mark_seen`. If the server refuses that (for
+example on a shared folder where you may not set the seen flag), the
+events are still imported and a warning in the log names the message.
+
+No ZAPP or FestivalNet email was available at build time, so the `zapp`
+and `festivalnet` parsers were written from each vendor's own help-page
+description of their digest layout, not a real captured email
+(`docs/unverified.md`); every parser is written to skip a message it
+cannot parse rather than fail the whole refresh.
 
 ## Choosing an area
 
