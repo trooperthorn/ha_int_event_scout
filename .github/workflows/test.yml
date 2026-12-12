@@ -29,7 +29,7 @@ jobs:
       # Fails unless core and the harness are the pinned version, on Python 3.14.2
       # or later (core 2026.12 requires it). Keep the literal in step with the pin.
       - name: Verify runtime versions
-        run: python -c "from importlib.metadata import version; import sys; print(version('homeassistant'), version('pytest-homeassistant')); assert version('homeassistant') == version('pytest-homeassistant') == '2026.12.0'; assert (3, 14, 2) <= sys.version_info[:3] < (3, 15)"
+        run: python -c "from importlib.metadata import version; import sys; print(version('homeassistant'), version('pytest-homeassistant')); assert version('homeassistant') == version('pytest-homeassistant') == '2026.12.2'; assert (3, 14, 2) <= sys.version_info[:3] < (3, 15)"
       - name: Run the suite
         run: pytest tests/ -q --cov=custom_components/event_scout --cov-report=term-missing
       - name: Lint
