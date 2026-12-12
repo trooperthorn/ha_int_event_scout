@@ -21,3 +21,8 @@ updates:
         patterns:
           - "homeassistant"
           - "pytest-homeassistant"
+    ignore:
+      # Core pins cryptography exactly (50.0.2 in 2026.12), so a new major
+      # cannot install next to the harness. Drop this once core moves.
+      - dependency-name: "cryptography"
+        update-types: ["version-update:semver-major"]
