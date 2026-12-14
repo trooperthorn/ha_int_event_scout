@@ -23,7 +23,7 @@
               "name": "Fairgrounds",
               "city": {"name": "Exampletown"},
               "state": {"stateCode": "TX"},
-              "location": {"latitude": "30.27", "longitude": "-97.74"}
+              "location": {"latitude": "32.76", "longitude": "-97.33"}
             }
           ]
         }

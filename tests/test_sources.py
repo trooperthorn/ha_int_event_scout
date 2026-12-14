@@ -54,7 +54,7 @@ def test_events_from_jsonld_payload_with_vendor() -> None:
     events = events_from_jsonld_payload(html, url="https://example.org/event", source_name="Test", category="festival")
     assert len(events) == 1
     event = events[0]
-    assert event.title == "Hill Country Fall Festival"
+    assert event.title == "North Texas Fall Festival"
     assert event.vendor is not None
     assert event.vendor.origin == "explicit"
     assert event.vendor.app_deadline == date(2026, 8, 1)
@@ -80,14 +80,14 @@ async def test_jsonld_source_raises_without_events() -> None:
 async def test_socrata_source_maps_fields() -> None:
     session = FakeSession()
     session.add_prefix(
-        "https://data.austintexas.gov/resource/p9ma-z6y9.json",
+        "https://www.dallasopendata.com/resource/abcd-1234.json",
         FakeResponse(status=200, _body=load_fixture_text("socrata_response.json")),
     )
     source = get_source(
         "socrata",
         {
-            "domain": "data.austintexas.gov",
-            "dataset_id": "p9ma-z6y9",
+            "domain": "www.dallasopendata.com",
+            "dataset_id": "abcd-1234",
             "field_title": "event_name",
             "field_start": "start_date",
             "field_end": "end_date",
@@ -98,7 +98,7 @@ async def test_socrata_source_maps_fields() -> None:
     events = await source.async_fetch(session, _ctx())
     assert len(events) == 2
     assert events[0].title == "Convention Center Trade Show"
-    assert events[0].venue_name == "Austin Convention Center"
+    assert events[0].venue_name == "Kay Bailey Hutchison Convention Center"
 
 
 @pytest.mark.asyncio
@@ -109,7 +109,7 @@ async def test_ticketmaster_source_maps_family_event() -> None:
         FakeResponse(status=200, _body=load_fixture_text("ticketmaster_response.json")),
     )
     source = get_source("ticketmaster", {"api_key": "key", "segments": ["Family"]})
-    events = await source.async_fetch(session, _ctx(latitude=30.0, longitude=-97.0, radius_miles=50))
+    events = await source.async_fetch(session, _ctx(latitude=32.0, longitude=-96.0, radius_miles=50))
     assert len(events) == 1
     assert events[0].category == "family"
     assert events[0].cost_text == "$10-$25"
@@ -158,7 +158,7 @@ async def test_eventbrite_source_filters_by_venue() -> None:
 
 @pytest.mark.asyncio
 async def test_manual_source_month_day() -> None:
-    source = ManualSource({"title": "Founders Day", "month": 12, "day": 27, "city": "Austin"})
+    source = ManualSource({"title": "Founders Day", "month": 12, "day": 27, "city": "Fort Worth"})
     events = await source.async_fetch(FakeSession(), _ctx(horizon_days=120))
     assert len(events) == 1
     assert events[0].start.month == 12

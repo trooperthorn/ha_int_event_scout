@@ -69,7 +69,7 @@ kind, one typed step for its arguments):
 | `ics` | `url`, `name`, `category`, optional `username`/`password` | webcal:// rewritten to https://; ETag and Last-Modified cached |
 | `jsonld` | `url`, `name`, `category`, `vendor_probe` (bool) | Parses every `application/ld+json` block with `@type` Event or a list containing Event |
 | `ticketmaster` | `api_key`, `segments` (multi-select: Family, Arts & Theatre, Music, Miscellaneous), `keyword` | Uses hub lat/lon and radius; `family=true` when Family selected |
-| `socrata` | `domain`, `dataset_id`, field map (`title`, `start`, `end`, `url`, `venue`), optional `app_token` | Austin `p9ma-z6y9` is the documented example |
+| `socrata` | `domain`, `dataset_id`, field map (`title`, `start`, `end`, `url`, `venue`), optional `app_token` | See the README for a worked example |
 | `manual` | `name`, `title`, `category`, recurrence (`month`, `day` or `nth_weekday`), `city`, optional vendor fields | City birthdays and known recurring festivals |
 | `eventbrite` | `token`, `organization_ids` (list), optional `venue_ids`, `category` | Curated organizers only; no discovery exists (research section 6). Polls `/v3/organizations/{id}/events/?status=live&expand=venue`; budget 1,000 calls per hour |
 
@@ -348,7 +348,7 @@ App private key stays Sean's to set.
 
 - Whether TFEA's Visit Widget exposes JSON (research marked UNVERIFIED); if
   it does, it becomes a `jsonld`-style named source.
-- The Austin Public Library calendar platform and its ICS URL.
+- The Dallas Public Library calendar platform and its ICS URL.
 - A Ticketmaster API key, which he creates himself.
 - Phase 2: IMAP ingestion of the ZAPP weekly deadline email.
 - Phase 2: a `meetup` source behind the JWT flow, if a Meetup Pro

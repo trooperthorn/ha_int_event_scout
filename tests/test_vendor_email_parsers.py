@@ -15,7 +15,7 @@ def test_parse_zapp_text_fixture() -> None:
     body = load_fixture_text("zapp_digest.txt")
     events = parse_zapp(body, from_domain="zapplication.org", message_id="<z1>", ctx_name="ZAPP", category="festival")
     assert len(events) == 2
-    assert events[0].title == "Austin Fine Arts Festival"
+    assert events[0].title == "Fort Worth Fine Arts Festival"
     assert events[0].vendor.app_deadline.isoformat() == "2026-11-15"
     assert events[0].vendor.jury_fee_text == "$35.00"
     assert events[1].vendor.jury_fee_text is None
@@ -35,7 +35,7 @@ def test_parse_festivalnet_fixture() -> None:
     body = load_fixture_text("festivalnet_newsletter.txt")
     events = parse_festivalnet(body, from_domain="festivalnet.com", message_id="<f1>", ctx_name="FestivalNet", category="festival")
     assert len(events) == 2
-    assert events[0].title == "Hill Country Arts Fair"
+    assert events[0].title == "North Texas Arts Fair"
     assert events[0].state == "TX"
 
 

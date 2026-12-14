@@ -52,7 +52,7 @@ async def test_coordinator_marks_source_failure_without_failing_others(hass) -> 
         ),
     }
 
-    with patch.object(hass.config, "latitude", 30.0), patch.object(hass.config, "longitude", -97.0):
+    with patch.object(hass.config, "latitude", 32.0), patch.object(hass.config, "longitude", -96.0):
         data = await coordinator._async_update_data()
 
     assert data.source_status["sub1"].ok is False

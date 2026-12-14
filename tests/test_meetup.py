@@ -49,7 +49,7 @@ def _clear_token_cache():
 
 
 def _ctx(**overrides) -> SourceContext:  # noqa: ANN003
-    defaults = dict(subentry_id="s1", name="Meetup", category="community", latitude=30.5083, longitude=-97.6779, radius_miles=50)
+    defaults = dict(subentry_id="s1", name="Meetup", category="community", latitude=32.7767, longitude=-96.7970, radius_miles=50)
     defaults.update(overrides)
     return SourceContext(**defaults)
 
@@ -134,9 +134,9 @@ def test_map_eventsearch_args_returns_empty_without_location_arguments() -> None
 
 
 def test_build_eventsearch_query_includes_only_discovered_arguments() -> None:
-    query = build_eventsearch_query({"lat": "lat", "lon": "lon"}, lat=30.5, lon=-97.6, radius=50, start_date_range="2026-10-01", query_text="")
-    assert "lat: 30.5" in query
-    assert "lon: -97.6" in query
+    query = build_eventsearch_query({"lat": "lat", "lon": "lon"}, lat=32.5, lon=-96.6, radius=50, start_date_range="2026-10-01", query_text="")
+    assert "lat: 32.5" in query
+    assert "lon: -96.6" in query
     assert "radius" not in query
 
 
@@ -193,10 +193,10 @@ async def test_fetch_maps_events_and_drops_online_by_default(rsa_keypair) -> Non
 
     assert len(events) == 1
     event = events[0]
-    assert event.title == "Austin Maker Meetup"
-    assert event.city == "Austin"
-    assert event.organizer_name == "Austin Makers"
-    assert event.latitude == pytest.approx(30.2672)
+    assert event.title == "Fort Worth Maker Meetup"
+    assert event.city == "Fort Worth"
+    assert event.organizer_name == "Fort Worth Makers"
+    assert event.latitude == pytest.approx(32.7555)
 
 
 async def test_fetch_includes_online_events_when_enabled(rsa_keypair) -> None:  # noqa: ANN001

@@ -18,11 +18,11 @@ def _event(**overrides) -> ScoutEvent:  # noqa: ANN003
         source_event_id="e1",
         title="Test Event",
         start=date(2026, 10, 1),
-        city="Georgetown",
-        latitude=30.6333,
-        longitude=-97.6780,
+        city="Garland",
+        latitude=32.9126,
+        longitude=-96.6389,
         distance_miles=25.0,
-        county="Williamson",
+        county="Dallas",
         drive_miles=30.0,
         drive_minutes=40.0,
     )
@@ -38,29 +38,29 @@ def test_no_criteria_configured_includes_everything() -> None:
 
 
 def test_city_alone_matches_case_insensitively() -> None:
-    area_filter = AreaFilter(mode="any", cities=["georgetown"], counties=[], distance_metric="straight_line", distance_limit=0)
-    decision = area_filter.decide(_event(city="GEORGETOWN"))
+    area_filter = AreaFilter(mode="any", cities=["garland"], counties=[], distance_metric="straight_line", distance_limit=0)
+    decision = area_filter.decide(_event(city="GARLAND"))
     assert decision.included is True
     assert decision.matched == ["city"]
 
 
 def test_city_alone_no_match() -> None:
-    area_filter = AreaFilter(mode="any", cities=["austin"], counties=[], distance_metric="straight_line", distance_limit=0)
-    decision = area_filter.decide(_event(city="Georgetown"))
+    area_filter = AreaFilter(mode="any", cities=["fort worth"], counties=[], distance_metric="straight_line", distance_limit=0)
+    decision = area_filter.decide(_event(city="Garland"))
     assert decision.included is False
     assert decision.reason == EXCLUDED_REASON_OUTSIDE_AREA
 
 
 def test_county_alone_matches() -> None:
-    area_filter = AreaFilter(mode="any", cities=[], counties=["williamson"], distance_metric="straight_line", distance_limit=0)
-    decision = area_filter.decide(_event(county="Williamson"))
+    area_filter = AreaFilter(mode="any", cities=[], counties=["dallas"], distance_metric="straight_line", distance_limit=0)
+    decision = area_filter.decide(_event(county="Dallas"))
     assert decision.included is True
     assert decision.matched == ["county"]
 
 
 def test_county_alone_no_match() -> None:
-    area_filter = AreaFilter(mode="any", cities=[], counties=["travis"], distance_metric="straight_line", distance_limit=0)
-    decision = area_filter.decide(_event(county="Williamson"))
+    area_filter = AreaFilter(mode="any", cities=[], counties=["tarrant"], distance_metric="straight_line", distance_limit=0)
+    decision = area_filter.decide(_event(county="Dallas"))
     assert decision.included is False
     assert decision.reason == EXCLUDED_REASON_OUTSIDE_AREA
 
@@ -87,26 +87,26 @@ def test_distance_alone_no_match() -> None:
 
 
 def test_any_mode_includes_when_one_criterion_matches() -> None:
-    area_filter = AreaFilter(mode="any", cities=["austin"], counties=["williamson"], distance_metric="straight_line", distance_limit=0)
-    decision = area_filter.decide(_event(city="Georgetown", county="Williamson"))
+    area_filter = AreaFilter(mode="any", cities=["fort worth"], counties=["dallas"], distance_metric="straight_line", distance_limit=0)
+    decision = area_filter.decide(_event(city="Garland", county="Dallas"))
     assert decision.included is True
     assert decision.matched == ["county"]
 
 
 def test_all_mode_requires_every_enabled_criterion() -> None:
-    area_filter = AreaFilter(mode="all", cities=["austin"], counties=["williamson"], distance_metric="straight_line", distance_limit=0)
-    decision = area_filter.decide(_event(city="Georgetown", county="Williamson"))
+    area_filter = AreaFilter(mode="all", cities=["fort worth"], counties=["dallas"], distance_metric="straight_line", distance_limit=0)
+    decision = area_filter.decide(_event(city="Garland", county="Dallas"))
     assert decision.included is False
 
-    area_filter2 = AreaFilter(mode="all", cities=["georgetown"], counties=["williamson"], distance_metric="straight_line", distance_limit=0)
-    decision2 = area_filter2.decide(_event(city="Georgetown", county="Williamson"))
+    area_filter2 = AreaFilter(mode="all", cities=["garland"], counties=["dallas"], distance_metric="straight_line", distance_limit=0)
+    decision2 = area_filter2.decide(_event(city="Garland", county="Dallas"))
     assert decision2.included is True
     assert set(decision2.matched) == {"city", "county"}
 
 
 def test_no_coordinate_event_matches_only_by_city() -> None:
-    area_filter = AreaFilter(mode="any", cities=["georgetown"], counties=["williamson"], distance_metric="straight_line", distance_limit=30)
-    decision = area_filter.decide(_event(latitude=None, longitude=None, city="Georgetown", county=None, distance_miles=None))
+    area_filter = AreaFilter(mode="any", cities=["garland"], counties=["dallas"], distance_metric="straight_line", distance_limit=30)
+    decision = area_filter.decide(_event(latitude=None, longitude=None, city="Garland", county=None, distance_miles=None))
     assert decision.included is True
     assert decision.matched == ["city"]
 
@@ -126,24 +126,24 @@ def test_no_coordinate_event_included_by_default_when_include_unlocated_true() -
 
 def test_manual_source_always_passes_regardless_of_area_criteria() -> None:
     area_filter = AreaFilter(
-        mode="any", cities=["austin"], counties=[], distance_metric="straight_line", distance_limit=0, include_unlocated=False
+        mode="any", cities=["fort worth"], counties=[], distance_metric="straight_line", distance_limit=0, include_unlocated=False
     )
-    decision = area_filter.decide(_event(source_kind="manual", city="Georgetown", latitude=None, longitude=None, distance_miles=None))
+    decision = area_filter.decide(_event(source_kind="manual", city="Garland", latitude=None, longitude=None, distance_miles=None))
     assert decision.included is True
     assert decision.matched == []
 
 
 def test_no_coordinate_event_city_match_always_included_even_with_include_unlocated_off() -> None:
     area_filter = AreaFilter(
-        mode="any", cities=["georgetown"], counties=[], distance_metric="straight_line", distance_limit=0, include_unlocated=False
+        mode="any", cities=["garland"], counties=[], distance_metric="straight_line", distance_limit=0, include_unlocated=False
     )
-    decision = area_filter.decide(_event(city="Georgetown", latitude=None, longitude=None, distance_miles=None))
+    decision = area_filter.decide(_event(city="Garland", latitude=None, longitude=None, distance_miles=None))
     assert decision.included is True
     assert decision.matched == ["city"]
 
 
 def test_county_unresolved_reason_when_coordinates_present_but_county_none() -> None:
-    area_filter = AreaFilter(mode="any", cities=[], counties=["williamson"], distance_metric="straight_line", distance_limit=0)
+    area_filter = AreaFilter(mode="any", cities=[], counties=["dallas"], distance_metric="straight_line", distance_limit=0)
     decision = area_filter.decide(_event(county=None))
     assert decision.included is False
     assert decision.reason == EXCLUDED_REASON_COUNTY_UNRESOLVED

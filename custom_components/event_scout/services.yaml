@@ -48,7 +48,7 @@ set_vendor_info:
   fields:
     uid:
       required: true
-      example: "ics:austin-fest:12345"
+      example: "ics:dallas-fest:12345"
       selector:
         text:
     available:

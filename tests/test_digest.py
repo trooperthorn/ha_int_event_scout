@@ -68,27 +68,27 @@ def test_digest_response_shape() -> None:
 
 
 def test_render_markdown_groups_by_county_when_requested() -> None:
-    williamson = _event(county="Williamson")
-    travis = _event(county="Travis", source_event_id="2", title="Austin Fest")
+    dallas = _event(county="Dallas")
+    tarrant = _event(county="Tarrant", source_event_id="2", title="Fort Worth Fest")
     unknown = _event(county=None, source_event_id="3", title="Mystery Event")
-    markdown = render_markdown([williamson, travis, unknown], [], period="daily", group_by_county=True)
-    assert "### Williamson" in markdown
-    assert "### Travis" in markdown
+    markdown = render_markdown([dallas, tarrant, unknown], [], period="daily", group_by_county=True)
+    assert "### Dallas" in markdown
+    assert "### Tarrant" in markdown
     assert "### Unknown county" in markdown
-    assert markdown.index("### Unknown county") > markdown.index("### Williamson")
+    assert markdown.index("### Unknown county") > markdown.index("### Dallas")
 
 
 def test_render_markdown_ungrouped_by_default() -> None:
-    event = _event(county="Williamson")
+    event = _event(county="Dallas")
     markdown = render_markdown([event], [], period="daily")
     assert "###" not in markdown
 
 
 def test_digest_response_passes_group_by_county() -> None:
-    event = _event(county="Williamson")
+    event = _event(county="Dallas")
     response = digest_response([event], [], period="daily", group_by_county=True)
-    assert "### Williamson" in response["markdown"]
-    assert response["events"][0]["county"] == "Williamson"
+    assert "### Dallas" in response["markdown"]
+    assert response["events"][0]["county"] == "Dallas"
 
 
 def test_notification_payload_includes_actions() -> None:

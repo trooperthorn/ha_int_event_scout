@@ -1,8 +1,8 @@
 """Socrata (SODA) open-data source.
 
 Fields are mapped from a per-subentry field map, since dataset schemas vary
-by municipality; the Austin ACCD Event Listings dataset p9ma-z6y9 is the
-documented example (docs/sources.md).
+by municipality; docs/sources.md and the README describe how to configure
+a city portal's dataset.
 """
 
 from __future__ import annotations

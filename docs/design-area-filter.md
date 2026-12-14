@@ -9,7 +9,7 @@ of a straight line.
 ## 1. Requirements
 
 - Include an event when it matches any enabled criterion (OR across city,
-  county, and distance), so a user can say "Travis County, plus Georgetown,
+  county, and distance), so a user can say "Tarrant County, plus Garland,
   plus anything within 40 driving miles". A hub option switches this to AND
   for users who want the intersection.
 - Distance is measured from the hub location. The user chooses the metric:
@@ -94,9 +94,9 @@ repair issue, because the estimate tier keeps the feature working.
 ## 5. Surfaces
 
 - Calendar event descriptions gain one line: `Drive: about 32 mi, 41 min
-  (estimated)` or `(routed)`, and `County: Williamson` when resolved.
+  (estimated)` or `(routed)`, and `County: Dallas` when resolved.
 - `sensor.event_scout_upcoming_events` attributes gain `excluded_counts` and
-  `area_summary` (a human sentence such as "Travis or Williamson County, or
+  `area_summary` (a human sentence such as "Tarrant or Dallas County, or
   within 40 driving miles (estimated)").
 - Digest text groups events by county when counties are configured.
 - Diagnostics include the area options, cache sizes, and the last OSRM error

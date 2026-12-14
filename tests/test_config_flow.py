@@ -64,8 +64,8 @@ async def test_options_flow_accepts_area_filter_fields(hass) -> None:  # noqa: A
         result["flow_id"],
         {
             "area_mode": "all",
-            "cities": ["Georgetown", "Round Rock"],
-            "counties": ["Williamson"],
+            "cities": ["Garland", "Dallas"],
+            "counties": ["Dallas"],
             "distance_metric": "driving_minutes",
             "distance_limit": 45,
             "road_factor": 1.25,
@@ -75,8 +75,8 @@ async def test_options_flow_accepts_area_filter_fields(hass) -> None:  # noqa: A
     )
     assert result2["type"] == "create_entry"
     assert entry.options["area_mode"] == "all"
-    assert entry.options["cities"] == ["Georgetown", "Round Rock"]
-    assert entry.options["counties"] == ["Williamson"]
+    assert entry.options["cities"] == ["Garland", "Dallas"]
+    assert entry.options["counties"] == ["Dallas"]
     assert entry.options["distance_metric"] == "driving_minutes"
     assert entry.options["distance_limit"] == 45
 
@@ -128,7 +128,7 @@ async def test_source_subentry_flow_meetup(hass) -> None:  # noqa: ANN001
         result3 = await hass.config_entries.subentries.async_configure(
             result2["flow_id"],
             {
-                "name": "Austin Meetup",
+                "name": "Fort Worth Meetup",
                 "client_id": "client-123",
                 "member_id": "member-456",
                 "private_key": "-----BEGIN PRIVATE KEY-----\nfake\n-----END PRIVATE KEY-----",

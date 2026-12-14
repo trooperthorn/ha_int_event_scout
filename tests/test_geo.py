@@ -12,13 +12,13 @@ from tests.fake_session import FakeResponse, FakeSession
 
 
 def test_haversine_known_pair() -> None:
-    # Austin, TX to Georgetown, TX is roughly 24 miles straight line.
-    miles = haversine_miles(30.2672, -97.7431, 30.6333, -97.6780)
-    assert 22 < miles < 27
+    # Fort Worth, TX to Garland, TX is roughly 42 miles straight line.
+    miles = haversine_miles(32.7555, -97.3308, 32.9126, -96.6389)
+    assert 40 < miles < 44
 
 
 def test_haversine_zero_distance() -> None:
-    assert haversine_miles(30.0, -97.0, 30.0, -97.0) == pytest.approx(0.0)
+    assert haversine_miles(32.0, -96.0, 32.0, -96.0) == pytest.approx(0.0)
 
 
 def test_estimate_drive_arithmetic() -> None:
@@ -41,16 +41,16 @@ async def test_osrm_table_parses_recorded_fixture() -> None:
     client = OSRMClient("https://router.project-osrm.org")
     results = await client.async_table(
         session,
-        origin=(30.5083, -97.6779),
-        destinations=[(30.5083, -97.6779), (30.6333, -97.6811)],
+        origin=(32.7767, -96.7970),
+        destinations=[(32.9126, -96.6389), (33.0198, -96.6989)],
     )
 
     assert len(results) == 2
     assert results[0] is not None
-    assert results[0].drive_miles == pytest.approx(48280.5 / 1609.344)
-    assert results[0].drive_minutes == pytest.approx(2760.2 / 60)
+    assert results[0].drive_miles == pytest.approx(23602.2 / 1609.344)
+    assert results[0].drive_minutes == pytest.approx(1653 / 60)
     assert results[1] is not None
-    assert results[1].drive_miles == pytest.approx(96561.0 / 1609.344)
+    assert results[1].drive_miles == pytest.approx(31048.3 / 1609.344)
 
 
 async def test_osrm_table_batches_at_fifty_destinations() -> None:
@@ -74,8 +74,8 @@ async def test_osrm_table_batches_at_fifty_destinations() -> None:
     )
 
     client = OSRMClient("https://router.project-osrm.org")
-    destinations = [(30.0 + i * 0.01, -97.0) for i in range(60)]
-    results = await client.async_table(session, origin=(30.0, -97.0), destinations=destinations)
+    destinations = [(32.0 + i * 0.01, -96.0) for i in range(60)]
+    results = await client.async_table(session, origin=(32.0, -96.0), destinations=destinations)
 
     assert len(results) == 60
 
@@ -86,7 +86,7 @@ async def test_osrm_table_raises_on_bad_status() -> None:
 
     client = OSRMClient("https://example.com")
     with pytest.raises(OSRMError):
-        await client.async_table(session, origin=(30.0, -97.0), destinations=[(30.1, -97.1)])
+        await client.async_table(session, origin=(32.0, -96.0), destinations=[(32.1, -96.1)])
 
 
 async def test_osrm_table_raises_on_error_code() -> None:
@@ -95,7 +95,7 @@ async def test_osrm_table_raises_on_error_code() -> None:
 
     client = OSRMClient("https://example.com")
     with pytest.raises(OSRMError):
-        await client.async_table(session, origin=(30.0, -97.0), destinations=[(30.1, -97.1)])
+        await client.async_table(session, origin=(32.0, -96.0), destinations=[(32.1, -96.1)])
 
 
 async def test_osrm_table_handles_null_entries() -> None:
@@ -104,5 +104,5 @@ async def test_osrm_table_handles_null_entries() -> None:
     session.add_prefix("https://example.com/table/v1/driving/", FakeResponse(status=200, _body=body))
 
     client = OSRMClient("https://example.com")
-    results = await client.async_table(session, origin=(30.0, -97.0), destinations=[(30.1, -97.1)])
+    results = await client.async_table(session, origin=(32.0, -96.0), destinations=[(32.1, -96.1)])
     assert results == [None]

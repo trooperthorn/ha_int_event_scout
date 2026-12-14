@@ -39,8 +39,8 @@ application data; Ticketmaster only covers ticketed events.
 | Field | Required | Notes |
 | --- | --- | --- |
 | `name` | yes | Display name. |
-| `domain` | yes | The Socrata portal's domain, e.g. `data.austintexas.gov`. |
-| `dataset_id` | yes | The dataset's four-by-four ID, e.g. `p9ma-z6y9`. |
+| `domain` | yes | The Socrata portal's domain, e.g. `www.dallasopendata.com`. |
+| `dataset_id` | yes | The dataset's four-by-four ID, e.g. `abcd-1234` (placeholder). |
 | `category` | yes | Applied to every row. |
 | `field_title` | yes, default `title` | The dataset's title/name column. |
 | `field_start` | yes, default `start_date` | The dataset's start-date column. |
@@ -50,8 +50,8 @@ application data; Ticketmaster only covers ticketed events.
 | `app_token` | no | Recommended at any real request volume; register one on the portal. |
 
 The exact column names vary by city. Check the dataset's own API
-documentation page before configuring the field map. Austin's ACCD Event
-Listings (`p9ma-z6y9`) is the documented reference dataset; see the README.
+documentation page before configuring the field map; see the README for a
+worked example.
 
 ## `eventbrite`
 
