@@ -289,7 +289,7 @@ async def test_festivalnet_parser_via_full_fetch() -> None:
 
     events = await source.async_fetch(FakeSession(), _ctx())
     assert len(events) == 2
-    assert events[0].city == "Georgetown"
+    assert events[0].city == "Garland"
 
 
 async def test_generic_parser_via_full_fetch() -> None:

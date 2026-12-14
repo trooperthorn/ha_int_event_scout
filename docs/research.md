@@ -1,6 +1,6 @@
 # Research: event sources, vendor application data, and Home Assistant prior art
 
-Date of research: 2026-09-22. Target region: Central Texas (Austin); location is
+Date of research: 2026-09-22. Target region: North Texas (Dallas); location is
 configurable in the integration. Every claim below carries its source URL.
 Items marked UNVERIFIED could not be confirmed from a primary source and must
 be checked by hand before code depends on them.
@@ -14,8 +14,8 @@ ended 2019-12-12 and whitelisted creator keys were cut off 2020-02-20. The
 remaining endpoints require a known event, venue, or organization ID
 (https://www.eventbrite.com/platform/docs/changelog,
 https://github.com/Automattic/eventbrite-api/issues/83). It is useful only with
-hard-coded organizer IDs (for example Austin Public Library,
-https://www.eventbrite.com/o/austin-public-library-14779874945) polled through
+hard-coded organizer IDs (for example a public library's organizer page)
+polled through
 `GET /v3/organizations/{id}/events/` with a personal OAuth token. No vendor
 application fields.
 
@@ -87,20 +87,21 @@ artifact.
 
 ### Local, civic, and Texas-specific
 
-Do512 (DoStuff Media) is Austin's dominant local calendar, with
-http://family.do512.com/ for kids' events. There is an undocumented
+Do214 (DoStuff Media, https://do214.com/) is a Dallas local calendar on the
+DoStuff platform. There is an undocumented
 `events.json` endpoint; third parties report the `category` parameter is
 accepted but ignored and there is no text search
 (https://apify.com/hoholabs/dostuffmedia-scraper). No public developer terms,
 so redistribution risk. Best effort only.
 
-City of Austin Open Data (Socrata), https://data.austintexas.gov/. The ACCD
-Event Listings dataset `p9ma-z6y9` covers Austin Convention Center and Palmer
-Events Center shows with dates, attendance, contacts, and websites. SODA
-endpoint `https://data.austintexas.gov/resource/p9ma-z6y9.json` with `$where`
-and `$limit`; no auth needed at low volume, app token recommended. Open-data
-licensed, so redistribution-safe. Narrow scope, high quality, and its contact
-and website fields can seed vendor lookups.
+City open-data portals (Socrata), for example Dallas OpenData,
+https://www.dallasopendata.com/. Where a city publishes an event-listings
+dataset, it is reachable at the SODA endpoint
+`https://<domain>/resource/<dataset-id>.json` with `$where` and `$limit`; no
+auth needed at low volume, app token recommended. Open-data licensed, so
+redistribution-safe. Narrow scope, high quality, and contact and website
+fields can seed vendor lookups. A search of the Dallas OpenData catalog on
+2026-12-14 found no event-listings dataset, so the dataset is user-supplied.
 
 Texas Highways and TravelTexas is the best statewide festival index. One
 editorial pipeline feeds texashighways.com, the quarterly print Events
@@ -125,23 +126,21 @@ calls.
 
 Libraries fall into three platform families, all with feeds:
 
-- Springshare LibCal: REST API v1.1 with OAuth2 client credentials, for
-  example Austin Community College at
-  https://austincc.libcal.com/calendar/LSEvents; per-institution keys
+- Springshare LibCal: REST API v1.1 with OAuth2 client credentials, on a
+  per-institution `<name>.libcal.com` subdomain; per-institution keys
   (https://github.com/BGSU-LITS/libcal).
 - BiblioCommons BiblioEvents: Events API needs a customer key, but
   BiblioEvents exports XML/RSS, CSV, Excel, and dynamic event feeds without
   staff work (https://www.bibliocommons.com/solutions/biblioevents,
   https://github.com/remocrevo/biblio-calendar).
-- Communico: UNVERIFIED for Austin. Austin Public Library's calendar is at
-  https://library.austintexas.gov/events/calendar; the platform and any ICS
-  export could not be confirmed. Inspect the page for `webcal:` or `.ics`
+- Communico: UNVERIFIED for Dallas. The Dallas Public Library calendar
+  platform and any ICS export could not be confirmed. Inspect the page for `webcal:` or `.ics`
   links before committing.
 
 Parks and recreation and school districts (ActiveNet, RecTrac, CivicPlus,
 CivicRec, Finalsite, Blackboard, Apptegy) expose per-calendar `.ics` and RSS.
 This is generically solvable with an ICS fetcher. UNVERIFIED for specific
-Austin and Round Rock URLs; enumerate at configuration time, not in code.
+Dallas-area URLs; enumerate at configuration time, not in code.
 
 Family-event networks: Macaroni KID uses per-city subdomains with free and
 low-cost family events and no documented API or RSS
@@ -237,10 +236,10 @@ application URL, and juried versus first-come.
 There is no structured API for city founding or incorporation anniversaries.
 Wikidata has an `inception` (P571) property on most city items, queryable
 through SPARQL; coverage and precision for small Texas towns is inconsistent
-(UNVERIFIED per city). Austin was incorporated 1839-12-27
-(https://en.wikipedia.org/wiki/Timeline_of_Austin,_Texas). The celebration is
+(UNVERIFIED per city). Dallas was incorporated 1856-02-02
+(https://en.wikipedia.org/wiki/History_of_Dallas). The celebration is
 almost never on the founding date: Fiesta San Antonio is an eleven-day April
-event (https://en.wikipedia.org/wiki/Fiesta_San_Antonio); Austin-area city
+event (https://en.wikipedia.org/wiki/Fiesta_San_Antonio); Dallas-area city
 birthday events are parks-department programming announced one to three
 months ahead.
 
@@ -313,7 +312,7 @@ clears a marker). Use `data.tag` for replace and dismiss semantics and
    path, unlimited user-supplied URLs. Carries most kids and family volume.
 3. A generic schema.org Event JSON-LD extractor for user-supplied festival
    and aggregator page URLs (Texas Highways, TFEA, individual festival sites).
-4. Socrata SODA open data, with Austin `p9ma-z6y9` as the reference.
+4. Socrata SODA open data, with a user-supplied city dataset.
 
 Plus a user-maintained list for city birthdays and known recurring
 festivals. Defer PredictHQ, AllEvents, Meetup, SeatGeek, Yelp, Eventbrite,

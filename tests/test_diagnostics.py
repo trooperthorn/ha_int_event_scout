@@ -15,7 +15,7 @@ async def test_diagnostics_redacts_secrets(hass) -> None:  # noqa: ANN001
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id="loc",
-        data={"name": "Loc", "latitude": 30.1, "longitude": -97.1},
+        data={"name": "Loc", "latitude": 32.1, "longitude": -96.1},
         options={"notify_service": "mobile_app_phone"},
     )
     entry.add_to_hass(hass)

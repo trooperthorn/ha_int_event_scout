@@ -8,7 +8,7 @@ Assistant instance and no real API credentials.
 
 - Whether TFEA's Visit Widget (`tfea.visitwidget.com`) exposes a JSON
   endpoint. If it does, it becomes a `jsonld`-style named source later.
-- The Austin Public Library calendar platform and its ICS URL, if any.
+- The Dallas Public Library calendar platform and its ICS URL, if any.
 - Whether PredictHQ has any free tier.
 - Whether SeatGeek's Platform API still issues self-serve keys in 2026.
 - Whether Yelp Fusion's Events endpoint is still live or free in 2026.
@@ -38,8 +38,8 @@ Specifically not exercised against the real network:
   shaped from the documented schema, not a live call).
 - Real Eventbrite organization endpoint responses, including real
   pagination via `continuation` (tests use a recorded fixture).
-- Real Socrata dataset responses beyond the documented Austin
-  `p9ma-z6y9` schema described in research.md; the exact column names for
+- Real Socrata dataset responses beyond the documented SODA
+  conventions described in research.md; the exact column names for
   any dataset must be checked against that dataset's own API docs before use.
 - The vendor probe (`vendor.py: probe_vendor_pages`) against a real
   `robots.txt` and real vendor pages; tests use synthetic HTML fixtures.

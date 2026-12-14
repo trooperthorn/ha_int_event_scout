@@ -16,8 +16,8 @@
         "id": "venue-1",
         "name": "Main Street",
         "address": {"localized_address_display": "123 Main St, Exampletown, TX"},
-        "latitude": "30.27",
-        "longitude": "-97.74"
+        "latitude": "32.76",
+        "longitude": "-97.33"
       }
     }
   ]

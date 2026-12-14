@@ -58,13 +58,13 @@ async def test_events_calendar_description_includes_drive_and_county() -> None:
         drive_miles=32.4,
         drive_minutes=41.1,
         distance_origin="estimated",
-        county="Williamson",
+        county="Dallas",
     )
     calendar_entity = EventsCalendar(_FakeCoordinator(ScoutData(events=[event])))
     assert calendar_entity.event is not None
     description = calendar_entity.event.description
     assert "Drive: about 32 mi, about 41 min (estimated)" == description.splitlines()[1]
-    assert "County: Williamson" in description
+    assert "County: Dallas" in description
 
 
 async def test_events_calendar_description_labels_routed_without_about() -> None:

@@ -30,19 +30,21 @@ actionable phone notifications.
 | `ics` | A `.ics` or `webcal://` URL, optional basic auth | Generic calendar feed source; works with most parks, library, and school calendar platforms. |
 | `jsonld` | A page URL | Parses every `schema.org/Event` block in the page's `application/ld+json` scripts. Works with most WordPress (The Events Calendar), Squarespace, and civic CMS event pages. |
 | `ticketmaster` | A free Ticketmaster Discovery API key | Uses the hub's location and radius. Ticketed events only; misses most free small-town festivals. |
-| `socrata` | A city open-data domain, dataset ID, and a field map | See the Austin example below. |
+| `socrata` | A city open-data domain, dataset ID, and a field map | See the Socrata example below. |
 | `eventbrite` | A personal OAuth token and one or more organizer IDs | Curated organizers only. Eventbrite's public event search shut down in 2019, so this source cannot discover new organizers; it can only poll organizers you already know. |
 | `manual` | A recurring month/day or nth-weekday rule | City birthdays and known recurring festivals that have no feed at all. |
 | `meetup` | A Meetup Pro subscription and a JWT OAuth client | Uses the hub's location and radius. No vendor application data. |
 | `vendor_email` | IMAP access to a mailbox that receives ZAPP and/or FestivalNet digests | Changes no mail unless `mark_seen` is on; never deletes, moves, or copies mail. |
 
-### Socrata example: Austin ACCD Event Listings
+### Socrata example: a city open-data portal
 
-City of Austin's Convention Center and Palmer Events Center listings are a
-public, redistribution-safe dataset. When adding a `socrata` source:
+Many cities publish event listings as public, redistribution-safe datasets
+on a Socrata portal (Dallas OpenData at `www.dallasopendata.com` is one such
+portal). When adding a `socrata` source:
 
-- Domain: `data.austintexas.gov`
-- Dataset ID: `p9ma-z6y9`
+- Domain: the portal's domain, e.g. `www.dallasopendata.com`
+- Dataset ID: the dataset's four-by-four ID (`abcd-1234` is a placeholder,
+  not a real dataset)
 - Title field: `event_name` (check the dataset's actual column names first;
   Socrata schemas vary by city)
 - Start date field: the dataset's start-date column

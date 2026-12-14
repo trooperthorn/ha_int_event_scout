@@ -27,7 +27,7 @@ def county_name_from_response(payload: dict[str, Any]) -> str | None:
     name = counties[0].get("NAME")
     if not name:
         return None
-    # Census returns "Travis County"; the design matches on the name
+    # Census returns "Dallas County"; the design matches on the name
     # without the word County, so strip it here once.
     if name.endswith(" County"):
         name = name[: -len(" County")]
