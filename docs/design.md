@@ -317,8 +317,8 @@ failures, `parallel-updates` set to 0, `entity-translations` done.
 
 ## 12. Requirements
 
-`ical>=14.1.1,<15` for ICS parsing (the version core's local_calendar pins in
-2026.9.2; not in `package_constraints.txt`, so a range is safe). Everything
+`ical>=14.1.1,<17` for ICS parsing (core's local_calendar pinned 14.1.1 in
+2026.9.2 and pins 16.0.0 now; not in `package_constraints.txt`, so a range is safe). Everything
 else is standard library plus aiohttp from core. No BeautifulSoup: JSON-LD is
 read with `html.parser` collecting `script` blocks, and the vendor probe uses
 regular expressions on visible text extracted the same way the Catholic
