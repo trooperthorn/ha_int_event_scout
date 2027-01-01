@@ -193,6 +193,13 @@ cadence lags behind it. A `<15` range accepts any compatible 14.x release
 without requiring a manifest bump merely to track a dependency core already
 manages independently.
 
+2027-01-01: the range is now `ical>=14.1.1,<17`. Core moved to `ical==16.0.0`
+and hassfest rejects a requirement that cannot be met alongside it, so the
+`<15` cap failed validation. The lower bound stays so Home Assistant releases
+that still ship 14.x install unchanged. The integration uses only
+`IcsCalendarStream.calendar_from_ics`, `CalendarParseError` and
+`calendar.timeline.overlapping`, all of which behave the same in 16.1.0.
+
 ## Why the vendor probe is opt-in and narrow
 
 `vendor.py`'s `probe_vendor_pages` only runs when a `jsonld` source has
